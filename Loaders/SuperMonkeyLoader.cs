@@ -198,6 +198,15 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			m[mIndex++] = FormatterServices.GetUninitializedObject(t).Cast<T>();
 		}
 	}
+	
+	private void Create_Model_Records<T>() where T : Il2CppAssets.Scripts.Models.Model {
+		var count = br.ReadInt32();
+		var t = Il2CppType.Of<T>();
+		for (var i = 0; i < count; i++) {
+			var model = FormatterServices.GetUninitializedObject(t).Cast<T>();
+			m[mIndex++] = model;
+		}
+	}
 	#endregion
 	
 	#region Link object records
@@ -214,17 +223,12 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 	}
 	
 	private void Set_v_Model_Fields(int start, int count) {
-		var t = Il2CppType.Of<Il2CppAssets.Scripts.Models.Model>();
-		var runtimeTypeIndexField = t.GetField("runtimeTypeIndex", bindFlags);
-		var isTowerField = t.GetField("isTower", bindFlags);
-		var childDependantsField = t.GetField("childDependants", bindFlags);
-		var _nameField = t.GetField("_name", bindFlags);
 		for (var i=0; i<count; i++) {
 			var v = (Il2CppAssets.Scripts.Models.Model)m[i+start];
-			runtimeTypeIndexField.SetValue(v,br.ReadInt32().ToIl2Cpp());
-			isTowerField.SetValue(v,br.ReadBoolean().ToIl2Cpp());
-			childDependantsField.SetValue(v,(List<Il2CppAssets.Scripts.Models.Model>) m[br.ReadInt32()]);
-			_nameField.SetValue(v,br.ReadBoolean() ? null : string.Intern(br.ReadString()));
+			v.runtimeTypeIndex = br.ReadInt32();
+			v.isTower = br.ReadBoolean();
+			v.childDependants = (List<Il2CppAssets.Scripts.Models.Model>) m[br.ReadInt32()];
+			v._name = br.ReadBoolean() ? null : string.Intern(br.ReadString());
 		}
 	}
 	
@@ -284,6 +288,7 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			v.useAirUnitHeight = br.ReadBoolean();
 			v.isTransformedTower = br.ReadBoolean();
 			v.cantBeStunned = br.ReadBoolean();
+			v.cantBeFrozen = br.ReadBoolean();
 			v.frontierId = br.ReadInt32();
 		}
 	}
@@ -728,6 +733,7 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			v.additionalRotation = br.ReadInt32();
 			v.rotateTower = br.ReadBoolean();
 			v.useMainAttackRotation = br.ReadBoolean();
+			v.ignoreMainAttackIfPaused = br.ReadBoolean();
 		}
 	}
 	
@@ -759,6 +765,7 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 		Set_v_TargetSupplierModel_Fields(start, count);
 		for (var i=0; i<count; i++) {
 			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetCamoModel)m[i+start];
+			v.cantPrioritiseCamoOverride = br.ReadBoolean();
 		}
 	}
 	
@@ -1104,6 +1111,7 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			v.speedMultiplier = br.ReadSingle();
 			v.tagFilter = (Il2CppStringArray) m[br.ReadInt32()];
 			v.tagInclusive = br.ReadBoolean();
+			v.constantSpeed = br.ReadSingle();
 		}
 	}
 	
@@ -1609,6 +1617,8 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerExpireModel)m[i+start];
 			v.expireOnRoundComplete = br.ReadBoolean();
 			v.expireOnDefeatScreen = br.ReadBoolean();
+			v.buffLocsName = br.ReadBoolean() ? null : br.ReadString();
+			v.buffIconName = br.ReadBoolean() ? null : br.ReadString();
 			lifespanField.SetValue(v,br.ReadSingle().ToIl2Cpp());
 			v.rounds = br.ReadInt32();
 		}
@@ -1693,17 +1703,6 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 		}
 	}
 	
-	private void Set_v_BonusCashZoneModel_Fields(int start, int count) {
-		Set_v_TowerBehaviorModel_Fields(start, count);
-		for (var i=0; i<count; i++) {
-			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.BonusCashZoneModel)m[i+start];
-			v.multiplier = br.ReadSingle();
-			v.stackName = br.ReadBoolean() ? null : br.ReadString();
-			v.groupName = br.ReadBoolean() ? null : br.ReadString();
-			v.stackLimit = br.ReadInt32();
-		}
-	}
-	
 	private void Set_v_SupportModel_Fields(int start, int count) {
 		Set_v_TowerBehaviorModel_Fields(start, count);
 		for (var i=0; i<count; i++) {
@@ -1719,6 +1718,32 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			v.maxStackSize = br.ReadInt32();
 			v.onlyShowBuffIfMutated = br.ReadBoolean();
 			v.onlyAffectParagon = br.ReadBoolean();
+		}
+	}
+	
+	private void Set_v_AddBehaviorToTowerSupportModel_Fields(int start, int count) {
+		Set_v_SupportModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.AddBehaviorToTowerSupportModel)m[i+start];
+			v.behaviors = (Il2CppReferenceArray<Il2CppAssets.Scripts.Models.Towers.TowerBehaviorModel>) m[br.ReadInt32()];
+			v.mutationId = br.ReadBoolean() ? null : br.ReadString();
+		}
+	}
+	
+	private void Set_v_TowerBehaviorModelWithTowerTracking_Fields(int start, int count) {
+		Set_v_TowerBehaviorModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.TowerBehaviorModelWithTowerTracking)m[i+start];
+		}
+	}
+	
+	private void Set_v_CashIncreaseModel_Fields(int start, int count) {
+		Set_v_TowerBehaviorModelWithTowerTracking_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.CashIncreaseModel)m[i+start];
+			v.increase = br.ReadSingle();
+			v.multiplier = br.ReadSingle();
+			v.allowDoubleCash = br.ReadBoolean();
 		}
 	}
 	
@@ -1750,6 +1775,7 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 			v.upgradeId = br.ReadBoolean() ? null : br.ReadString();
 			v.dontAffectOthersInCoop = br.ReadBoolean();
 			v.isGlobal = br.ReadBoolean();
+			v.filters = (Il2CppReferenceArray<Il2CppAssets.Scripts.Models.Towers.TowerFilters.TowerFilterModel>) m[br.ReadInt32()];
 		}
 	}
 	
@@ -1833,123 +1859,124 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 				CreateListSet<Il2CppAssets.Scripts.Models.Model>();
 				
 				//##  Step 2: create empty objects
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.TowerModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mods.ApplyModModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CircleFootprintModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Upgrades.UpgradePathModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerRadiusModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnSellModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Audio.SoundModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnUpgradeModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnAttachedModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnSellModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Effects.EffectModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnPlaceModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.OverrideCamoDetectionModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnTowerPlaceModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnUpgradeModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.AttackModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.WeaponModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.RandomArcEmissionModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.ProjectileModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterInvisibleModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.TravelStraitModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.DamageModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.ProjectileFilterModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.KnockbackModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.ShowTextOnHitModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.DamageModifierForTagModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.GenericBehaviors.DisplayModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.UseAttackRotationModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.CritMultiplierModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.RotateToMiddleOfTargetsModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.RotateToTargetModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.AttackFilterModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetRightHandModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetFirstPrioCamoModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetLastPrioCamoModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetClosePrioCamoModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetStrongPrioCamoModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetLeftHandModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.EjectEffectModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.AbilityModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.DarkshiftModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Effects.AssetPathModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.EmissionWithOffsetsModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RetargetOnContactModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ImmunityModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.CreateEffectOnAbilityModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ActivateAttackModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmissionModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.AgeModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.DistributeToChildrenBloonModifierModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.CreateSoundOnAbilityModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CanBuffIndicatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.GenericBehaviors.BuffIndicatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RectangleFootprintModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RotateToDefaultPositionTowerModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.KeepTowerZAtTerrainHeightModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.WindModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.CheckTempleCanFireModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.MonkeyTempleModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TempleTowerMutatorGroupTierOneModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.AddAttackTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmmisionTowardsTargetModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.FollowPathModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RotateModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.UseParentEjectModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.UseTowerRangeModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetFirstModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetLastModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetCloseModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetStrongModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.Conditions.Behaviors.CheckTempleUnderLevelModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.ReloadTimeTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.ArcEmissionModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterAllExceptTargetModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.TrackTargetModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CreateProjectileOnContactModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CreateEffectOnContactModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterWithTagModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.AttackMinimumRangeModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.DamageTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.ProjectileSpeedTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CreateTowerModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.SavedSubTowerModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerExpireOnParentDestroyedModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreditPopsToParentTowerModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.FireFromAirUnitModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.AlternateProjectileModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.CirclePatternModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetFirstAirUnitModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.AirUnitModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.PathMovementModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.SubTowerFilterModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.PierceTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.ProjectileSizeTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.WindChanceTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterOutTagModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RemoveMutatorsFromBloonModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RemoveBloonModifiersModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CollideExtraPierceReductionModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterAllModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerExpireModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnExpireModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.InstantModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.WeaponRateMinModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.RandomPositionModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.RangeTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.AddBehaviorToTowerMutatorModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.PerRoundCashBonusTowerModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.BonusCashZoneModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RateSupportModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.DiscountZoneModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.PierceSupportModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RangeSupportModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.DamageSupportModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TempleTowerMutatorGroupTierTwoModel>();
-				Create_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.FigureEightPatternModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.TowerModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mods.ApplyModModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CircleFootprintModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Upgrades.UpgradePathModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerRadiusModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnSellModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Audio.SoundModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnUpgradeModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnAttachedModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnSellModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Effects.EffectModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnPlaceModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.OverrideCamoDetectionModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateSoundOnTowerPlaceModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnUpgradeModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.AttackModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.WeaponModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.RandomArcEmissionModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.ProjectileModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterInvisibleModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.TravelStraitModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.DamageModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.ProjectileFilterModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.KnockbackModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.ShowTextOnHitModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.DamageModifierForTagModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.GenericBehaviors.DisplayModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.UseAttackRotationModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.CritMultiplierModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.RotateToMiddleOfTargetsModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.RotateToTargetModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.AttackFilterModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetRightHandModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetFirstPrioCamoModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetLastPrioCamoModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetClosePrioCamoModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetStrongPrioCamoModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetLeftHandModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.EjectEffectModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.AbilityModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.DarkshiftModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Effects.AssetPathModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.EmissionWithOffsetsModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RetargetOnContactModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ImmunityModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.CreateEffectOnAbilityModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ActivateAttackModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmissionModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.AgeModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.DistributeToChildrenBloonModifierModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.CreateSoundOnAbilityModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CanBuffIndicatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.GenericBehaviors.BuffIndicatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RectangleFootprintModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RotateToDefaultPositionTowerModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.KeepTowerZAtTerrainHeightModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.WindModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.CheckTempleCanFireModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.MonkeyTempleModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TempleTowerMutatorGroupTierOneModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.AddAttackTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmmisionTowardsTargetModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.FollowPathModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RotateModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.UseParentEjectModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.UseTowerRangeModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetFirstModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetLastModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetCloseModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetStrongModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.Conditions.Behaviors.CheckTempleUnderLevelModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.ReloadTimeTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.ArcEmissionModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterAllExceptTargetModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.TrackTargetModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CreateProjectileOnContactModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CreateEffectOnContactModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterWithTagModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.AttackMinimumRangeModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.DamageTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.ProjectileSpeedTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CreateTowerModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.SavedSubTowerModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerExpireOnParentDestroyedModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreditPopsToParentTowerModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.FireFromAirUnitModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.AlternateProjectileModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.CirclePatternModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetFirstAirUnitModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.AirUnitModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.PathMovementModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.SubTowerFilterModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.PierceTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.ProjectileSizeTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.WindChanceTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterOutTagModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RemoveMutatorsFromBloonModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.RemoveBloonModifiersModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.CollideExtraPierceReductionModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterAllModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TowerExpireModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CreateEffectOnExpireModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.InstantModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.WeaponRateMinModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.RandomPositionModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.RangeTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Mutators.AddBehaviorToTowerMutatorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.PerRoundCashBonusTowerModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.AddBehaviorToTowerSupportModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.CashIncreaseModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RateSupportModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.DiscountZoneModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.PierceSupportModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.RangeSupportModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.DamageSupportModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.TempleTowerMutatorGroupTierTwoModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.FigureEightPatternModel>();
 				
 				Set_v_TowerModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_ApplyModModel_Fields(br.ReadInt32(), br.ReadInt32());
@@ -2060,7 +2087,8 @@ public class SuperMonkeyLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tower
 				Set_v_RangeTowerMutatorModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_AddBehaviorToTowerMutatorModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_PerRoundCashBonusTowerModel_Fields(br.ReadInt32(), br.ReadInt32());
-				Set_v_BonusCashZoneModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_AddBehaviorToTowerSupportModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_CashIncreaseModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_RateSupportModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_DiscountZoneModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_PierceSupportModel_Fields(br.ReadInt32(), br.ReadInt32());

@@ -317,6 +317,13 @@ public class Mermonkey : LoadInfo
 #endif
 }
 
+public class Bloonscrapper : LoadInfo
+{
+#if RELEASE
+    public override ModByteLoader<TowerModel> Loader => GetInstance<BloonscrapperLoader>();
+#endif
+}
+
 public class Skywarden : LoadInfo
 {
 #if RELEASE

@@ -83,13 +83,7 @@ public static class DeepMerging
 
         try
         {
-            // Without this, there is inconsistent handling of the WeaponModels rate and rateFrames fields
-            if (left.IsType<WeaponModel>(out var leftWeapon)
-                && right.IsType<WeaponModel>(out var rightWeapon)
-                && ancestor != null && ancestor.IsType<WeaponModel>(out var ancestorWeapon))
-            {
-                leftWeapon.Rate *= rightWeapon.Rate / ancestorWeapon.Rate;
-            }
+            MergeWeaponRates(left, right, ancestor);
 
             if (left.IsType<Model>(out var leftModel) && right.IsType<Model>(out var rightModel) &&
                 !(ModelsAreTheSame(leftModel, rightModel, false, history) || shallow))
@@ -97,36 +91,64 @@ public static class DeepMerging
                 return MergeDifferentModels(left, right, ancestor, history);
             }
 
-            var leftFields = left.GetIl2CppType().GetFields();
-            foreach (var fieldInfo in leftFields)
-            {
-                var fieldName = fieldInfo.Name;
-
-                if (DontMerge.Any(s => fieldName.Contains(s))) continue;
-
-                MergeField(fieldInfo, left, right, ancestor, history, shallow);
-            }
-
-            var leftProperties = left.GetIl2CppType().GetProperties();
-            foreach (var propertyInfo in leftProperties)
-            {
-                var propertyName = propertyInfo.Name;
-
-                if (propertyName.ToUpper()[0] == propertyName[0] || DontMerge.Any(s => propertyName.Contains(s)))
-                {
-                    //skip capitalized ones, they seem like weird ones
-                    continue;
-                }
-
-                MergeField(propertyInfo, left, right, ancestor, history, shallow);
-            }
-
-            return left;
+            return MergeMembers(left, right, ancestor, history, shallow);
         }
         finally
         {
             history.Pop();
         }
+    }
+
+    /// <summary>
+    /// Merges the members of two models already known to correspond, even if their names differ
+    /// </summary>
+    public static void MergeMatchingModels(Model left, Model right, Model ancestor, TowerModel tower)
+    {
+        var history = new History();
+        history.Push(tower, tower, tower);
+        history.Push(left, right, ancestor);
+        MergeWeaponRates(left, right, ancestor);
+        MergeMembers(left, right, ancestor, history, false);
+    }
+
+    private static void MergeWeaponRates(Object left, Object right, Object ancestor)
+    {
+        // Without this, there is inconsistent handling of the WeaponModels rate and rateFrames fields
+        if (left.IsType<WeaponModel>(out var leftWeapon)
+            && right.IsType<WeaponModel>(out var rightWeapon)
+            && ancestor != null && ancestor.IsType<WeaponModel>(out var ancestorWeapon))
+        {
+            leftWeapon.Rate *= rightWeapon.Rate / ancestorWeapon.Rate;
+        }
+    }
+
+    private static Object MergeMembers(Object left, Object right, Object ancestor, History history, bool shallow)
+    {
+        var leftFields = left.GetIl2CppType().GetFields();
+        foreach (var fieldInfo in leftFields)
+        {
+            var fieldName = fieldInfo.Name;
+
+            if (DontMerge.Any(s => fieldName.Contains(s))) continue;
+
+            MergeField(fieldInfo, left, right, ancestor, history, shallow);
+        }
+
+        var leftProperties = left.GetIl2CppType().GetProperties();
+        foreach (var propertyInfo in leftProperties)
+        {
+            var propertyName = propertyInfo.Name;
+
+            if (propertyName.ToUpper()[0] == propertyName[0] || DontMerge.Any(s => propertyName.Contains(s)))
+            {
+                //skip capitalized ones, they seem like weird ones
+                continue;
+            }
+
+            MergeField(propertyInfo, left, right, ancestor, history, shallow);
+        }
+
+        return left;
     }
 
     public static void MergeField(MemberInfo memberInfo, Object left, Object right, Object ancestor,
