@@ -458,6 +458,8 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 			v.moabDamageIncrease = br.ReadSingle();
 			v.maxMoabDamage = br.ReadSingle();
 			v.isScrapMode = br.ReadBoolean();
+			v.scrapToCashOnRoundEnd = br.ReadBoolean();
+			v.scrapToCashValue = br.ReadSingle();
 			v.cashTextAssetId = ModContent.CreatePrefabReference(br.ReadString());
 			v.moabDistanceMultiplier = br.ReadSingle();
 			v.depositAmount = br.ReadSingle();
@@ -880,6 +882,13 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 		}
 	}
 	
+	private void Set_v_IgnoreThrowMarkerModel_Fields(int start, int count) {
+		Set_v_WeaponBehaviorModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.IgnoreThrowMarkerModel)m[i+start];
+		}
+	}
+	
 	private void Set_v_AttackBehaviorModel_Fields(int start, int count) {
 		Set_v_EntityBehaviorModel_Fields(start, count);
 		for (var i=0; i<count; i++) {
@@ -1136,6 +1145,50 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 		}
 	}
 	
+	private void Set_v_SingleEmissionModel_Fields(int start, int count) {
+		Set_v_EmissionModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmissionModel)m[i+start];
+		}
+	}
+	
+	private void Set_v_PushBackModel_Fields(int start, int count) {
+		Set_v_ProjectileBehaviorModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.PushBackModel)m[i+start];
+			v.pushAmount = br.ReadSingle();
+			v.tag = br.ReadBoolean() ? null : br.ReadString();
+			v.multiplierMOAB = br.ReadSingle();
+			v.multiplierBFB = br.ReadSingle();
+			v.multiplierDDT = br.ReadSingle();
+			v.multiplierZOMG = br.ReadSingle();
+			v.onlyIfDamaged = br.ReadBoolean();
+		}
+	}
+	
+	private void Set_v_EmissionWithOffsetsModel_Fields(int start, int count) {
+		Set_v_EmissionModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.EmissionWithOffsetsModel)m[i+start];
+			v.throwMarkerOffsetModels = (Il2CppReferenceArray<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel>) m[br.ReadInt32()];
+			v.projectileCount = br.ReadInt32();
+			v.rotateProjectileWithTower = br.ReadBoolean();
+			v.randomRotationCone = br.ReadSingle();
+			v.spreadProjectilesAcrossMarkers = br.ReadBoolean();
+		}
+	}
+	
+	private void Set_v_ThrowMarkerOffsetModel_Fields(int start, int count) {
+		Set_v_WeaponBehaviorModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel)m[i+start];
+			v.ejectX = br.ReadSingle();
+			v.ejectY = br.ReadSingle();
+			v.ejectZ = br.ReadSingle();
+			v.rotation = br.ReadSingle();
+		}
+	}
+	
 	private void Set_v_AbilityModel_Fields(int start, int count) {
 		Set_v_TowerBehaviorModel_Fields(start, count);
 		var t = Il2CppType.Of<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.AbilityModel>();
@@ -1194,6 +1247,15 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 		}
 	}
 	
+	private void Set_v_BloonscrapperAbilityBehaviorModel_Fields(int start, int count) {
+		Set_v_AbilityBehaviorModel_Fields(start, count);
+		for (var i=0; i<count; i++) {
+			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.BloonscrapperAbilityBehaviorModel)m[i+start];
+			v.percentThreshold = br.ReadSingle();
+			v.percentCooldownPerThreshold = br.ReadSingle();
+		}
+	}
+	
 	private void Set_v_CreateSoundOnAbilityModel_Fields(int start, int count) {
 		Set_v_AbilityBehaviorModel_Fields(start, count);
 		for (var i=0; i<count; i++) {
@@ -1208,60 +1270,6 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 		Set_v_AbilityBehaviorModel_Fields(start, count);
 		for (var i=0; i<count; i++) {
 			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ScrapToCashModel)m[i+start];
-			v.cashPerScrap = br.ReadSingle();
-		}
-	}
-	
-	private void Set_v_SingleEmissionModel_Fields(int start, int count) {
-		Set_v_EmissionModel_Fields(start, count);
-		for (var i=0; i<count; i++) {
-			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmissionModel)m[i+start];
-		}
-	}
-	
-	private void Set_v_PushBackModel_Fields(int start, int count) {
-		Set_v_ProjectileBehaviorModel_Fields(start, count);
-		for (var i=0; i<count; i++) {
-			var v = (Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.PushBackModel)m[i+start];
-			v.pushAmount = br.ReadSingle();
-			v.tag = br.ReadBoolean() ? null : br.ReadString();
-			v.multiplierMOAB = br.ReadSingle();
-			v.multiplierBFB = br.ReadSingle();
-			v.multiplierDDT = br.ReadSingle();
-			v.multiplierZOMG = br.ReadSingle();
-			v.onlyIfDamaged = br.ReadBoolean();
-		}
-	}
-	
-	private void Set_v_EmissionWithOffsetsModel_Fields(int start, int count) {
-		Set_v_EmissionModel_Fields(start, count);
-		for (var i=0; i<count; i++) {
-			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.EmissionWithOffsetsModel)m[i+start];
-			v.throwMarkerOffsetModels = (Il2CppReferenceArray<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel>) m[br.ReadInt32()];
-			v.projectileCount = br.ReadInt32();
-			v.rotateProjectileWithTower = br.ReadBoolean();
-			v.randomRotationCone = br.ReadSingle();
-			v.spreadProjectilesAcrossMarkers = br.ReadBoolean();
-		}
-	}
-	
-	private void Set_v_ThrowMarkerOffsetModel_Fields(int start, int count) {
-		Set_v_WeaponBehaviorModel_Fields(start, count);
-		for (var i=0; i<count; i++) {
-			var v = (Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel)m[i+start];
-			v.ejectX = br.ReadSingle();
-			v.ejectY = br.ReadSingle();
-			v.ejectZ = br.ReadSingle();
-			v.rotation = br.ReadSingle();
-		}
-	}
-	
-	private void Set_v_BloonscrapperAbilityBehaviorModel_Fields(int start, int count) {
-		Set_v_AbilityBehaviorModel_Fields(start, count);
-		for (var i=0; i<count; i++) {
-			var v = (Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.BloonscrapperAbilityBehaviorModel)m[i+start];
-			v.percentThreshold = br.ReadSingle();
-			v.percentCooldownPerThreshold = br.ReadSingle();
 		}
 	}
 	
@@ -1499,6 +1507,7 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.MultiEmissionModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.FireFromAirUnitModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.AnimateAirUnitOnFireModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.IgnoreThrowMarkerModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.AttackFilterModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterMutatedTargetModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Filters.FilterOutOffscreenModel>();
@@ -1518,15 +1527,15 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetClosePrioCamoModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.TargetStrongPrioCamoModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Attack.Behaviors.CreateEffectWhileAttackingModel>();
-				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.AbilityModel>();
-				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.AbilityShareCooldownWithAbilityModel>();
-				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.CreateSoundOnAbilityModel>();
-				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ScrapToCashModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.SingleEmissionModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.PushBackModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Emissions.EmissionWithOffsetsModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Weapons.Behaviors.ThrowMarkerOffsetModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.AbilityModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.AbilityShareCooldownWithAbilityModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.BloonscrapperAbilityBehaviorModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.CreateSoundOnAbilityModel>();
+				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ScrapToCashModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Behaviors.Abilities.Behaviors.ActivateAttackModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.ScrapProjectileModel>();
 				Create_Model_Records<Il2CppAssets.Scripts.Models.Towers.Projectiles.Behaviors.ArriveAtTargetModel>();
@@ -1582,6 +1591,7 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 				Set_v_MultiEmissionModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_FireFromAirUnitModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_AnimateAirUnitOnFireModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_IgnoreThrowMarkerModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_AttackFilterModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_FilterMutatedTargetModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_FilterOutOffscreenModel_Fields(br.ReadInt32(), br.ReadInt32());
@@ -1601,15 +1611,15 @@ public class BloonscrapperLoader : ModByteLoader<Il2CppAssets.Scripts.Models.Tow
 				Set_v_TargetClosePrioCamoModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_TargetStrongPrioCamoModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_CreateEffectWhileAttackingModel_Fields(br.ReadInt32(), br.ReadInt32());
-				Set_v_AbilityModel_Fields(br.ReadInt32(), br.ReadInt32());
-				Set_v_AbilityShareCooldownWithAbilityModel_Fields(br.ReadInt32(), br.ReadInt32());
-				Set_v_CreateSoundOnAbilityModel_Fields(br.ReadInt32(), br.ReadInt32());
-				Set_v_ScrapToCashModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_SingleEmissionModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_PushBackModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_EmissionWithOffsetsModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_ThrowMarkerOffsetModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_AbilityModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_AbilityShareCooldownWithAbilityModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_BloonscrapperAbilityBehaviorModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_CreateSoundOnAbilityModel_Fields(br.ReadInt32(), br.ReadInt32());
+				Set_v_ScrapToCashModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_ActivateAttackModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_ScrapProjectileModel_Fields(br.ReadInt32(), br.ReadInt32());
 				Set_v_ArriveAtTargetModel_Fields(br.ReadInt32(), br.ReadInt32());

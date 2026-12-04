@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-03
+
+- Updated for BTD6 v58.1
+- Improved Bloonscrapper behavior
+  - Fixed issue where bottom path tier 1 and 2 crosspaths could stall the tower
+  - Made all attacks properly be air attacks once you get bottom path tier 3+
+  - Added a mod setting "Bloonscrapper Scrap mode" that switches how you'd like the tower to behave when it has tier 3+ in both the middle path and another path
+
 ## [1.9.0] - 2026-12-01
 
 - Updated for BTD6 v58
@@ -239,7 +247,8 @@ KNOWN ISSUES:
 - Switch to slider from 7 to 15 for crosspathing instead of the execute order 66 toggle
 - Using a new custom load step for smoother startup
 
-[unreleased]: https://github.com/doombubbles/UltimateCrosspathing/compare/1.9.0...HEAD
+[unreleased]: https://github.com/doombubbles/UltimateCrosspathing/compare/1.9.1...HEAD
+[1.9.1]: https://github.com/doombubbles/UltimateCrosspathing/compare/1.9.0...1.9.1
 [1.9.0]: https://github.com/doombubbles/UltimateCrosspathing/compare/1.8.7...1.9.0
 [1.8.7]: https://github.com/doombubbles/UltimateCrosspathing/compare/1.8.6...1.8.7
 [1.8.6]: https://github.com/doombubbles/UltimateCrosspathing/compare/1.8.5...1.8.6

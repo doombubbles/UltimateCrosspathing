@@ -2,8 +2,8 @@
 
 public static class ModHelperData
 {
-    public const string WorksOnVersion = "58.0";
-    public const string Version = "1.9.0";
+    public const string WorksOnVersion = "58.1";
+    public const string Version = "1.9.1";
     public const string Name = "Ultimate Crosspathing";
 
     public const string Description =
